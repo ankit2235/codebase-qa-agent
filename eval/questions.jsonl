@@ -1,0 +1,45 @@
+{"question": "Where is `_guess_format` defined?", "sources": ["docling/datamodel/document.py"]}
+{"question": "Where is `pypdfium2_lock` defined?", "sources": ["docling/utils/locks.py"]}
+{"question": "Where does Docling figure out which programming language a code block is written in?", "sources": ["docling/utils/code_language.py"]}
+{"question": "Where is the Excel `sep=` first line of a CSV file handled?", "sources": ["docling/backend/csv_backend.py"]}
+{"question": "Which file turns the table tag text that a vision model returns into rows and cells?", "sources": ["docling/utils/otsl.py"]}
+{"question": "Where is the `LayoutPostprocessor` class?", "sources": ["docling/utils/layout_postprocessor.py"]}
+{"question": "Where are the words like 'Chapter' or 'Article' kept that Docling uses to guess heading levels?", "sources": ["docling/models/stages/heading_hierarchy/numbering_lexicon.py"]}
+{"question": "What does `normalize_stop_reason` do?", "sources": ["docling/utils/stop_reason.py"]}
+{"question": "Which module fetches the images that an HTML or Markdown file points to, from a URL or a local path?", "sources": ["docling/backend/utils/image_resource_loader.py"]}
+{"question": "Where does Docling choose which frames of a video to keep?", "sources": ["docling/utils/video_frame_sampling.py"]}
+{"question": "Which file reads the bookmarks of a PDF?", "sources": ["docling/utils/pdf_outline.py"]}
+{"question": "What does `repeat_table_header` do in the HybridChunker?", "sources": ["docs/concepts/chunking.md"]}
+{"question": "How do I teach Docling the heading words of my language, so it gets heading levels right in a Polish document?", "sources": ["docs/usage/heading_levels.md"]}
+{"question": "How do I plug Docling into an AI assistant app as a tool server?", "sources": ["docs/usage/mcp.md"]}
+{"question": "Why do I need `enable_remote_services=True` for picture description?", "sources": ["docs/usage/enrichments.md", "docs/usage/advanced_options.md"]}
+{"question": "How can I get the models in advance so Docling works on a machine with no internet?", "sources": ["docs/usage/advanced_options.md", "docs/faq/index.md"]}
+{"question": "What do the grades POOR and EXCELLENT mean in the confidence report?", "sources": ["docs/concepts/confidence_scores.md"]}
+{"question": "How do I write my own OCR engine and make Docling use it?", "sources": ["docs/concepts/plugins.md"]}
+{"question": "Can Docling turn meeting recordings into text that I can search?", "sources": ["docs/usage/processing_audio_media.md"]}
+{"question": "How do I use `document_timeout` to limit PDF conversion time?", "sources": ["docs/usage/advanced_options.md"]}
+{"question": "How do I make the OCR read Japanese text?", "sources": ["docs/concepts/OCR.md", "docs/concepts/OCR_native.md"]}
+{"question": "How do I read input from S3 with `docling-jobkit`?", "sources": ["docs/usage/jobkit.md"]}
+{"question": "Has anyone seen US postal codes like 02134 lose the first zero when converting a spreadsheet?", "sources": ["#5717"]}
+{"question": "Is there a bug report about `ZeroDivisionError` from `export_to_doctags()`?", "sources": ["#5355"]}
+{"question": "Has anyone reported that Hebrew or Arabic PDF pages are read in the wrong column order?", "sources": ["#5238"]}
+{"question": "Is there a report that `raises_on_error=False` still stops the batch when LibreOffice fails on a .doc file?", "sources": ["#5303"]}
+{"question": "Is there a known problem where my API key shows up in the logs when a vision model request fails?", "sources": ["#5486"]}
+{"question": "Has someone reported tiny rounding errors in the values of Excel formulas?", "sources": ["#5292"]}
+{"question": "Is there an issue about `granite3.3-vision:2b` not existing on Ollama?", "sources": ["#5372"]}
+{"question": "Has anyone asked for Docling to export to AsciiDoc?", "sources": ["#5542"]}
+{"question": "Did OCR get worse with Tesseract after an upgrade to 2.143.1?", "sources": ["#5254"]}
+{"question": "Is there a bug where `convert-remote` fails without `--from`?", "sources": ["#5345"]}
+{"question": "Has anyone reported that the logo in an Outlook email signature is listed as an attachment?", "sources": ["#5416"]}
+{"question": "Can the docling command line accidentally destroy the file I am converting?", "sources": ["#5567"]}
+{"question": "Which PR added `stream_options` with `include_usage` to streaming VLM requests?", "sources": ["#5736"]}
+{"question": "Which change made Granite Docling V2 the default vision model?", "sources": ["#5693"]}
+{"question": "Which change lets Excel cells show rupee amounts with Indian grouping like 1,00,000.00?", "sources": ["#5741"]}
+{"question": "Which PR exposed `do_char_normalization` in `PdfBackendOptions`?", "sources": ["#5541"]}
+{"question": "Which PR added support for reading Wikipedia wikitext XML?", "sources": ["#5536"]}
+{"question": "What change stopped the HTML backend from breaking emoji sequences and Persian text?", "sources": ["#5601"]}
+{"question": "Which PR made `docling-tools models download` write a CycloneDX list?", "sources": ["#5489"]}
+{"question": "Which change lets a batch keep going when one pipeline cannot start?", "sources": ["#5759", "#5728", "#5731"]}
+{"question": "Which PR added the ROCm SDPA math fallback for AMD GPUs?", "sources": ["#5749"]}
+{"question": "Which change made table recognition faster by skipping tables with no text?", "sources": ["#5538"]}
+{"question": "Which PR links a caption to its picture when the caption sits in a column beside it?", "sources": ["#5579"]}
