@@ -50,7 +50,7 @@ def format_sources(docs: list[Document]) -> str:
     )
 
 
-def generate(question: str, docs: list[Document], repo: str) -> str:
+def generate(question: str, docs: list[Document], repo: str, config: dict | None = None) -> str:
     """Ask the LLM to answer the question from the numbered sources only."""
     prompt = PROMPT.invoke({
         "repo": repo,
@@ -58,7 +58,7 @@ def generate(question: str, docs: list[Document], repo: str) -> str:
         "question": question,
         "sources": format_sources(docs),
     })
-    return ask_llm(prompt.to_string())
+    return ask_llm(prompt.to_string(), config)
 
 
 def build_chain(retriever: BaseRetriever, repo: str) -> Runnable:

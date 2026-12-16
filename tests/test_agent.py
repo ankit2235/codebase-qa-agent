@@ -20,8 +20,10 @@ def fake(monkeypatch):
         grades = ["yes"]
         searches = []
         rewrites = 0
+        configs = []
 
-        def llm(self, prompt):
+        def llm(self, prompt, config=None):
+            self.configs.append(config)
             if prompt.startswith("Decide where to search"):
                 return self.route
             if "Do these search results" in prompt:
@@ -74,6 +76,16 @@ def test_stops_after_max_retries_and_flags_uncertainty(fake):
     assert result["path"].count("retrieve") == 3
     assert result["path"][-1] == "generate"
     assert result["answer"].endswith(prompts.UNCERTAIN)
+
+
+def test_every_llm_call_uses_the_given_config(fake):
+    fake.grades = ["no", "yes"]
+
+    graph.build_graph(CONFIG).invoke({"question": "Where are hidden slides skipped?"})
+
+    # route, grade, rewrite, grade, generate
+    assert len(fake.configs) == 5
+    assert all(config is CONFIG for config in fake.configs)
 
 
 def test_retrieval_only_graph_skips_generation(fake):

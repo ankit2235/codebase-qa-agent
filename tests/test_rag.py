@@ -49,7 +49,7 @@ def test_chain_puts_sources_in_prompt_and_returns_them(monkeypatch):
         {"text": "Fixed by skipping hidden slides", "metadata": PR, "score": 0.8},
     ])
     prompts = []
-    monkeypatch.setattr(rag, "ask_llm", lambda prompt: prompts.append(prompt) or "Hidden slides are skipped [1][2].")
+    monkeypatch.setattr(rag, "ask_llm", lambda prompt, config=None: prompts.append(prompt) or "Hidden slides are skipped [1][2].")
 
     result = rag.build_chain(vector.VectorRetriever(k=2), "o/r").invoke("How are hidden slides handled?")
 
