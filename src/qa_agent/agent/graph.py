@@ -53,7 +53,7 @@ def build_graph(config: dict | None = None, with_answer: bool = True) -> Compile
     max_retries = config["agent"]["max_retries"]
 
     def route(state: State) -> State:
-        choice = parse_route(ask_llm(prompts.ROUTE.format(repo=repo, question=state["question"])))
+        choice = parse_route(ask_llm(prompts.ROUTE.format(repo=repo, question=state["question"]), config))
         return {"route": choice, "query": state["question"], "retries": 0, "path": [f"route:{choice}"]}
 
     def retrieve(state: State) -> State:
@@ -62,16 +62,16 @@ def build_graph(config: dict | None = None, with_answer: bool = True) -> Compile
 
     def grade(state: State) -> State:
         sources = format_sources(to_documents(state["chunks"]))
-        reply = ask_llm(prompts.GRADE.format(question=state["question"], sources=sources))
+        reply = ask_llm(prompts.GRADE.format(question=state["question"], sources=sources), config)
         good = reply.strip().lower().startswith("yes")
         return {"good": good, "path": ["grade:good" if good else "grade:weak"]}
 
     def rewrite(state: State) -> State:
-        reply = ask_llm(prompts.REWRITE.format(repo=repo, question=state["question"], query=state["query"]))
+        reply = ask_llm(prompts.REWRITE.format(repo=repo, question=state["question"], query=state["query"]), config)
         return {"query": reply.strip(), "retries": state["retries"] + 1, "path": ["rewrite"]}
 
     def answer(state: State) -> State:
-        text = generate(state["question"], to_documents(state["chunks"]), repo)
+        text = generate(state["question"], to_documents(state["chunks"]), repo, config)
         if not state["good"]:
             text += f"\n\n{prompts.UNCERTAIN}"
         return {"answer": text, "path": ["generate"]}
