@@ -38,10 +38,13 @@ def source_label(metadata: dict) -> str:
 
 
 def citation_list(metadatas: list[dict]) -> str:
-    """The numbered source list shown under an answer: label and link per source."""
-    return "\n".join(
-        f"[{i}] {source_label(metadata)}\n    {metadata['url']}" for i, metadata in enumerate(metadatas, start=1)
-    )
+    """The source list shown under an answer. Chunks of one issue or PR share an entry, like [1][3]."""
+    numbers, labels = {}, {}
+    for i, metadata in enumerate(metadatas, start=1):
+        url = metadata["url"]
+        numbers[url] = numbers.get(url, "") + f"[{i}]"
+        labels[url] = source_label(metadata)
+    return "\n".join(f"{numbers[url]} {labels[url]}\n    {url}" for url in numbers)
 
 
 def format_sources(docs: list[Document]) -> str:
