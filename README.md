@@ -65,7 +65,7 @@ What the misses show:
 - **Keyword search misses paraphrases.** "Has anyone asked for Docling to export to AsciiDoc?" shares few words with the issue it should find.
 - **Hybrid did not beat vector search here, and the misses show why.** The repository's `tests/` folder holds almost half of all code chunks. Test functions repeat the names they test, so both search methods ranked them above the real implementation, and Reciprocal Rank Fusion rewards results that both methods agree on.
 
-Run the evaluation yourself with `python eval/run_eval.py --misses`. Add `--agent` to score the agent as well (this makes LLM calls).
+Run the evaluation yourself with `python eval/run_eval.py --misses`. Add `--agent` to score the agent as well (this makes LLM calls). Add `--limit 10` for a quick run on 10 questions spread over all source types. Questions whose LLM calls fail are reported and left out of the score.
 
 ## Setup
 
