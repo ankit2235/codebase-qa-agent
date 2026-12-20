@@ -1,6 +1,6 @@
 """Measure retrieval hit rate on the hand-written questions.
 
-Usage: python eval/run_eval.py [--agent] [--misses]
+Usage: python eval/run_eval.py [--agent] [--misses] [--limit N]
 """
 
 import argparse
@@ -51,8 +51,28 @@ def group_of(sources: list[str]) -> str:
     return "docs" if first.startswith("docs/") else "code"
 
 
-def rate(hits: list[bool]) -> str:
-    return f"{sum(hits) / len(hits):.0%} ({sum(hits)}/{len(hits)})" if hits else "-"
+def pick(questions: list[dict], limit: int | None) -> list[dict]:
+    # The file is sorted by source type, so the first N questions would cover only one type.
+    if limit is None or limit >= len(questions):
+        return questions
+    return [questions[i * len(questions) // limit] for i in range(limit)]
+
+
+def score(search, questions: list[dict], k: int) -> list[bool | None]:
+    """Hit or miss per question, or None if the search failed, for example on an LLM rate limit."""
+    hits = []
+    for q in questions:
+        try:
+            hits.append(is_hit(q["sources"], search(q["question"], k)))
+        except RuntimeError as e:
+            print(f"Not scored: {q['question']}\n  {str(e)[:200]}", file=sys.stderr)
+            hits.append(None)
+    return hits
+
+
+def rate(hits: list[bool | None]) -> str:
+    scored = [hit for hit in hits if hit is not None]
+    return f"{sum(scored) / len(scored):.0%} ({sum(scored)}/{len(scored)})" if scored else "-"
 
 
 def main() -> None:
@@ -61,24 +81,30 @@ def main() -> None:
         "--agent", action="store_true", help="also score the agent (2-6 LLM calls per question)"
     )
     parser.add_argument("--misses", action="store_true", help="list the questions each setup missed")
+    parser.add_argument("--limit", type=int, metavar="N", help="use only N questions, spread over the file")
     args = parser.parse_args()
 
     k = load_config()["retrieve"]["top_k"]
     lines = QUESTIONS.read_text(encoding="utf-8").splitlines()
-    questions = [json.loads(line) for line in lines if line.strip()]
+    questions = pick([json.loads(line) for line in lines if line.strip()], args.limit)
     methods = METHODS | ({"Agent": agent_search} if args.agent else {})
 
-    rows, missed = [], {}
+    rows, missed, unscored = [], {}, {}
     for name, search in methods.items():
-        hits = [is_hit(q["sources"], search(q["question"], k)) for q in questions]
+        hits = score(search, questions, k)
         by_group = [[hit for hit, q in zip(hits, questions) if group_of(q["sources"]) == g] for g in GROUPS]
         rows.append(f"| {name} | {rate(hits)} | " + " | ".join(rate(g) for g in by_group) + " |")
-        missed[name] = [q["question"] for hit, q in zip(hits, questions) if not hit]
+        missed[name] = [q["question"] for hit, q in zip(hits, questions) if hit is False]
+        unscored[name] = hits.count(None)
 
     # A Markdown table, so it can be pasted straight into the README.
     print(f"| Setup | Hit rate @{k} | " + " | ".join(GROUPS) + " |")
     print("|---|---|" + "---|" * len(GROUPS))
     print("\n".join(rows))
+
+    for name, count in unscored.items():
+        if count:
+            print(f"\n{name}: {count} of {len(questions)} questions not scored, so its row can't be compared fairly.")
 
     if args.misses:
         for name, questions_missed in missed.items():
@@ -88,7 +114,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    try:
-        main()
-    except RuntimeError as e:
-        sys.exit(f"Error: {e}")
+    main()
