@@ -98,6 +98,24 @@ def test_retrieval_only_graph_skips_generation(fake):
 
 @pytest.mark.parametrize(
     "reply, expected",
+    [
+        ("yes", True), ("Yes.", True), ("**Yes**", True), ("no", False), ("", False),
+        ("No, although yes would be nice.", False),
+        ("The function lives in a.py, so yes, it is there.", False),
+    ],
+)
+def test_parse_grade(reply, expected):
+    assert graph.parse_grade(reply) is expected
+
+
+def test_grade_prompt_asks_for_a_verdict_not_an_answer():
+    prompt = prompts.GRADE.format(question="Where is f?", sources="[1] a.py")
+    assert "Do not answer the question" in prompt
+    assert prompt.rstrip().endswith("yes or no, and nothing else.")
+
+
+@pytest.mark.parametrize(
+    "reply, expected",
     [("code", "code"), ("Docs.", "docs"), ("**issues**", "issues"), ("I would say all", "all"), ("no idea", "all")],
 )
 def test_parse_route(reply, expected):

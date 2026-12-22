@@ -9,13 +9,16 @@ Question: {question}
 
 Reply with one word: docs, code, issues or all."""
 
-GRADE = """Question: {question}
+GRADE = """You check whether search results are good enough to answer a question.
+Do not answer the question yourself.
+
+Question: {question}
 
 Search results:
 {sources}
 
 Do these search results contain the information needed to answer the question?
-Reply with one word: yes or no."""
+Reply with exactly one word, yes or no, and nothing else."""
 
 REWRITE = """A search over the {repo} codebase did not find what this question needs.
 

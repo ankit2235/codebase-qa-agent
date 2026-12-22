@@ -33,12 +33,21 @@ class State(TypedDict, total=False):
     path: Annotated[list[str], operator.add]
 
 
+def _clean(word: str) -> str:
+    return word.strip(".,:*\"'`")
+
+
 def parse_route(reply: str) -> str:
     for word in reply.lower().split():
-        word = word.strip(".,:*\"'`")
-        if word in ROUTES:
-            return word
+        if _clean(word) in ROUTES:
+            return _clean(word)
     return "all"
+
+
+def parse_grade(reply: str) -> bool:
+    # Only the first word counts: a model that answers the question instead may still write "yes" somewhere.
+    words = reply.lower().split()
+    return bool(words) and _clean(words[0]) == "yes"
 
 
 def to_documents(chunks: list[dict]) -> list[Document]:
@@ -63,7 +72,7 @@ def build_graph(config: dict | None = None, with_answer: bool = True) -> Compile
     def grade(state: State) -> State:
         sources = format_sources(to_documents(state["chunks"]))
         reply = ask_llm(prompts.GRADE.format(question=state["question"], sources=sources), config)
-        good = reply.strip().lower().startswith("yes")
+        good = parse_grade(reply)
         return {"good": good, "path": ["grade:good" if good else "grade:weak"]}
 
     def rewrite(state: State) -> State:
